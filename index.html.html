@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathkashmiri - Irrational Proof Generator</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: #334155;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        /* --- BRANDING (Top Right - Clickable) --- */
+        .brand-corner {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e293b;
+            z-index: 1000;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-decoration: none; 
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .brand-corner:hover {
+            transform: translateY(-3px);
+            color: var(--accent);
+        }
+        .youtube-icon { color: #FF0000; font-size: 1.6rem; }
+
+        /* --- CONTAINER --- */
+        .container {
+            max-width: 850px;
+            margin: 50px auto 0 auto;
+            background: white;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 { color: var(--primary); text-align: center; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 40px; font-style: italic; }
+
+        /* --- INPUT --- */
+        .input-section {
+            background: #eff6ff;
+            border: 2px solid #bfdbfe;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        input {
+            padding: 12px;
+            font-size: 20px;
+            width: 100px;
+            text-align: center;
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* --- STEPS --- */
+        .step {
+            margin-bottom: 30px;
+            padding: 20px 25px;
+            border-left: 5px solid #3b82f6;
+            background-color: #ffffff;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .step-header {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: block;
+            text-transform: uppercase;
+        }
+        .theorem-box {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 10px 15px;
+            margin: 10px 0;
+            font-style: italic;
+            color: #92400e;
+            font-size: 0.95em;
+        }
+        .factor-box { font-weight: bold; color: #15803d; margin-top: 5px; }
+        
+        .conclusion-box {
+            text-align: center;
+            padding: 15px;
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 8px;
+            color: #166534;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        #warning {
+            color: #b91c1c; background: #fef2f2; padding: 20px;
+            border-radius: 8px; text-align: center; display: none;
+            font-weight: bold; margin-bottom: 30px; border: 1px solid #fecaca;
+        }
+
+        /* --- DOWNLOAD BUTTON --- */
+        .download-section {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .pdf-btn {
+            background-color: #ef4444; 
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border: none;
+        }
+        .pdf-btn:hover { background-color: #dc2626; }
+
+        /* ========================================================= */
+        /* COMPACT A4 PRINT SETTINGS (Fits on 1 Page)                */
+        /* ========================================================= */
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm; /* Narrow margins for maximum space */
+            }
+            
+            body { 
+                background-color: white; 
+                padding: 0; 
+                margin: 0; 
+                font-size: 10pt; /* Slightly smaller text for fit */
+                color: black;
+            }
+            
+            .container { 
+                box-shadow: none; 
+                margin: 0; 
+                padding: 0; 
+                max-width: 100%; 
+            }
+            
+            h1 {
+                font-size: 16pt;
+                margin-bottom: 2px;
+                text-align: left;
+                color: black;
+            }
+            
+            .subtitle {
+                margin-bottom: 15px;
+                text-align: left;
+                font-size: 9pt;
+            }
+
+            /* Positioning Branding for Print */
+            .brand-corner { 
+                position: absolute; 
+                top: 0; 
+                right: 0; 
+                box-shadow: none; 
+                border: 1px solid #ddd;
+                padding: 4px 12px;
+                font-size: 11pt;
+                text-decoration: none !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .youtube-icon { font-size: 1.2rem; }
+
+            /* Compacting Steps */
+            .step {
+                margin-bottom: 8px; /* Less space between steps */
+                padding: 8px 10px;
+                border-left-width: 2px;
+                border-left-color: #000;
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+            
+            .step-header { margin-bottom: 4px; font-size: 10pt; color: black; }
+            
+            /* Squeeze MathJax */
+            .mjx-chtml { font-size: 90% !important; }
+            .mjx-block { margin: 0.2em 0 !important; }
+
+            .theorem-box {
+                padding: 4px 8px;
+                margin: 4px 0;
+                background: none;
+                border: 1px dashed #888;
+                font-size: 9pt;
+            }
+            
+            .conclusion-box {
+                margin-top: 10px;
+                padding: 8px;
+                border: 2px solid black;
+                background: none;
+                color: black;
+                font-size: 11pt;
+            }
+
+            /* Remove non-print elements */
+            .input-section, .download-section, #warning { 
+                display: none !important; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="https://youtube.com/@mathkashmiri1?si=8EAjQJHy1CJH6Rws" target="_blank" class="brand-corner" title="Visit Mathkashmiri on YouTube">
+        <i class="fab fa-youtube youtube-icon"></i>
+        Mathkashmiri1
+    </a>
+
+<div class="container">
+    <h1>Math Proof Generator</h1>
+    <p class="subtitle">Standard Theorem-Based Proof for Irrational Numbers</p>
+    
+    <div class="input-section">
+        <label style="font-size: 1.3em; margin-right: 15px; font-weight: 500;">Prove &radic;n is irrational for n = </label>
+        <input type="number" id="num" value="2" min="1" oninput="renderProof()">
+    </div>
+
+    <div id="warning"></div>
+
+    <div id="proof-content"></div>
+
+    <div class="download-section" id="dl-section">
+        <button onclick="window.print()" class="pdf-btn">
+            <i class="fas fa-file-pdf"></i> Download Solution as PDF
+        </button>
+        <p style="font-size: 0.9em; color: #64748b; margin-top: 10px;">
+            (Select "Save as PDF" to preserve the clickable link)
+        </p>
+    </div>
+</div>
+
+<script>
+    window.addEventListener('load', () => { renderProof(); });
+
+    function renderProof() {
+        const n = document.getElementById('num').value;
+        const warning = document.getElementById('warning');
+        const content = document.getElementById('proof-content');
+        const dlSection = document.getElementById('dl-section');
+
+        if (!n || n < 1) {
+            content.innerHTML = "";
+            dlSection.style.display = 'none';
+            return;
+        }
+
+        const root = Math.sqrt(n);
+        if (Number.isInteger(root)) {
+            warning.style.display = 'block';
+            warning.innerHTML = `STOP: &radic;${n} is equal to ${root}. <br>This is a Rational number.`;
+            content.style.display = 'none';
+            dlSection.style.display = 'none'; 
+            return;
+        } else {
+            warning.style.display = 'none';
+            content.style.display = 'block';
+            dlSection.style.display = 'block'; 
+        }
+
+        let html = `
+        <div class="step">
+            <span class="step-header">Step 1: Assumption</span>
+            Let us assume, to the contrary, that \\(\\sqrt{${n}}\\) is a rational number.<br>
+            That is, we can find integers \\(a\\) and \\(b\\) (where \\(b \\neq 0\\)) such that:
+            \\[ \\sqrt{${n}} = \\frac{a}{b} \\]
+            Suppose \\(a\\) and \\(b\\) are <strong>co-prime</strong> (they have no common factors other than 1).
+        </div>
+
+        <div class="step">
+            <span class="step-header">Step 2: Squaring both sides</span>
+            Squaring both sides and rearranging the equation:
+            \\[ ${n} = \\frac{a^2}{b^2} \\implies a^2 = ${n}b^2 \\quad \\dots(1) \\]
+            
+            From this equation, we can say that \\(a^2\\) is divisible by ${n}.
+            
+            <div class="theorem-box">
+                <strong>Theorem:</strong> Let \\(p\\) be a prime number. If \\(p\\) divides \\(a^2\\), then \\(p\\) divides \\(a\\).
+            </div>
+
+            It follows that \\(a\\) is divisible by ${n}.
+            <div class="factor-box">
+                So, ${n} is a factor of \\(a\\).
+            </div>
+        </div>
+
+        <div class="step">
+            <span class="step-header">Step 3: Substitution</span>
+            Since ${n} is a factor of \\(a\\), we can write \\(a = ${n}c\\). Substitute into eq(1):
+            \\[ (${n}c)^2 = ${n}b^2 \\implies ${n*n}c^2 = ${n}b^2 \\]
+            Dividing both sides by ${n}:
+            \\[ ${n}c^2 = b^2 \\]
+            This means \\(b^2\\) is divisible by ${n}. By the same theorem, \\(b\\) is divisible by ${n}.
+
+            <div class="factor-box">
+                So, ${n} is a factor of \\(b\\).
+            </div>
+        </div>
+
+        <div class="step">
+            <span class="step-header">Step 4: Conclusion</span>
+            We have determined that \\(a\\) and \\(b\\) have at least ${n} as a common factor.
+            <br>
+            This <strong>contradicts</strong> our assumption in Step 1 that \\(a\\) and \\(b\\) are co-prime.
+            
+            <div class="conclusion-box">
+                Therefore, \\(\\sqrt{${n}}\\) is an irrational number.
+            </div>
+        </div>
+        `;
+
+        content.innerHTML = html;
+        if (window.MathJax) {
+            MathJax.typesetPromise([content]).catch((err) => console.log(err));
+        }
+    }
+</script>
+
+</body>
+</html>
